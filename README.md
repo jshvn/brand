@@ -13,8 +13,9 @@ This repository is the source of truth for the mark, the palette and the type. E
 in it is served at [brand.ijosh.com](https://brand.ijosh.com). Other repositories link to
 those URLs instead of keeping copies, so a change here is live everywhere within five
 minutes. The exceptions are `favicon.ico`, `tokens.css` and `fonts/`, which a site serves
-from its own origin, and the PDFs a LaTeX build embeds, since LaTeX cannot include a URL.
-Each copy is diffed against these URLs in a check.
+from its own origin, the PDFs a LaTeX build embeds, since LaTeX cannot include a URL, and
+the terminal theme, which a terminal reads from disk. Each copy is diffed against these
+URLs in a check.
 
 [What's here](#whats-here) - [Where it is served](#where-it-is-served) -
 [Using it](#using-it) - [The palette](#the-palette) - [Typography](#typography) -
@@ -100,6 +101,9 @@ square, the mark signs the charcoal beside it.
 `fonts/` holds the typefaces as web fonts, in the weight each is used at, with their
 license. See [Typography](#typography).
 
+`terminal/merino-deep` is the terminal palette, a theme Ghostty reads and Rex imports. See
+[A terminal](#a-terminal).
+
 The PNGs, the ICO and the PDFs in `mark/` are rendered from the SVGs, and the JPEGs in
 `photo/` from the master. Every mark form also ships as a PDF, for page layout, LaTeX and
 print vendors. The icon tiles and the inline cut do not, since they are only for screens. See
@@ -134,13 +138,16 @@ Worth knowing about the origin:
   that to draw a result for the page. Same risk as the favicon, same answer.
 - `/fonts/*` is served so a site's copy can be diffed against it, not for linking. A font
   is a CORS fetch, so a browser on another origin refuses it.
+- `/terminal/*` is served for the same reason: a terminal reads its own copy. It is
+  crawlable, since a theme holds no name a search could land on. A theme has no extension,
+  so `_headers` names it plain text, and a browser shows it rather than downloading it.
 - There are no CORS headers. `<img>`, `<link rel="icon">` and manifest icons are no-cors
   fetches. A consuming page does need this origin under `img-src` in its
   Content-Security-Policy.
 
 `task check:urls` fetches `tokens.css` and every file in `mark/`, `social/`, `share/`,
-`photo/` and `fonts/` from the live origin and asserts status, content type, cache policy and robots
-headers -- both directions, since one careless line in `site/_headers` can put a
+`photo/`, `fonts/` and `terminal/` from the live origin and asserts status, content type,
+cache policy and robots headers -- both directions, since one careless line in `site/_headers` can put a
 `noindex` on `/share/*` or take one off `/social/*`. It also asserts that a path with no
 file is a 404, not the index page.
 
@@ -166,7 +173,7 @@ from the tree.
 | Type on a website | `tokens.css` and `fonts/`, copied to your site root | [Typography](#typography) |
 | A slide or a poster | The mark on a flat field | [A slide or a poster](#a-slide-or-a-poster) |
 | Embroidery, engraving, vinyl, a stamp | The solid form, 8mm minimum | [Something in one ink](#something-in-one-ink) |
-| A terminal, or ASCII art | The solid form | [A terminal](#a-terminal) |
+| A terminal, or ASCII art | `terminal/merino-deep`, and the solid form | [A terminal](#a-terminal) |
 | Anything not listed | Whatever [the rules](#the-rules) say | Add a row here when you find out |
 
 ### A website
@@ -443,8 +450,53 @@ back as an L.
 
 ### A terminal
 
-The solid form, drawn on the grid with two block characters per cell, so a terminal's tall
-cells come out square. Do not approximate the grey with a dimmer color.
+`terminal/merino-deep` is the terminal palette, Merino Deep, as a Ghostty theme. Its colors
+are Rex's Merino Dark, which is GitHub Dark Default, on a neutral charcoal one step darker
+than the brand's `#17191c`, with the brand pink cursor, the mark's off-white for bright
+white, and a fainter bright black.
+
+| Key | Value | Role |
+|---|---|---|
+| `background` | `#121417` | The window. |
+| `foreground` | `#e6edf3` | Text in the default color. |
+| `cursor-color` | `#e98aa3` | The cursor. The dark `--accent`. |
+| `cursor-text` | `#121417` | The character under the cursor. |
+| `selection-background` | `#c6d0da` | The highlight behind selected text. The dark `--text-body`. |
+| `selection-foreground` | `#121417` | Selected text. |
+| `palette = 0` | `#484f58` | Black. A fill, or text on one. |
+| `palette = 1` | `#ff7b72` | Red. |
+| `palette = 2` | `#3fb950` | Green. |
+| `palette = 3` | `#d29922` | Yellow. |
+| `palette = 4` | `#58a6ff` | Blue. |
+| `palette = 5` | `#bc8cff` | Magenta. |
+| `palette = 6` | `#39c5cf` | Cyan. |
+| `palette = 7` | `#b1bac4` | White. |
+| `palette = 8` | `#434954` | Bright black. Autosuggestions, and the background of the prompt's pills. |
+| `palette = 9` | `#ffa198` | Bright red. |
+| `palette = 10` | `#56d364` | Bright green. |
+| `palette = 11` | `#e3b341` | Bright yellow. |
+| `palette = 12` | `#79c0ff` | Bright blue. |
+| `palette = 13` | `#d2a8ff` | Bright magenta. |
+| `palette = 14` | `#56d4dd` | Bright cyan. |
+| `palette = 15` | `#f4f7fb` | Bright white. The mark's off-white. |
+
+The build asserts AA, 4.5:1, for the foreground and every color but black and bright black
+on the background, for the character under the cursor, and for selected text. Bright black
+is the exception, by design. It is the autosuggestion color and the background of the shell
+prompt's pills, so it has to stay quieter than any text, and the build holds it between 2:1
+and 3.2:1 on the background instead: faint, but there.
+
+**Ghostty.** Copy the file to `~/.config/ghostty/themes/merino-deep` and set
+`theme = merino-deep`. A copy can drift, so diff it against
+`https://brand.ijosh.com/terminal/merino-deep` in a check, as with `favicon.ico`.
+
+**Rex.** Settings > Themes > Import Theme, and pick the file, or run
+`rex -C <client> do client.theme.import path=<file>`. Rex keeps the colors it imported, so a
+change here is a second import.
+
+The mark in a terminal is the solid form, drawn on the grid with two block characters per
+cell, so a terminal's tall cells come out square. Do not approximate the grey with a dimmer
+color.
 
 ```
   ████
@@ -463,18 +515,20 @@ there at build time, as [Using the palette](#using-the-palette) describes.
 |---|---|---|---|
 | `--bg` | `#ffffff` | `#17191c` | The page. The dark value is the icon tile charcoal, so a tile sits flush on a dark page. |
 | `--text` | `#333333` | `#f4f7fb` | Headings. The dark value is the mark's off-white. |
-| `--text-body` | `#4b5563` | `#c6d0da` | Running text. |
+| `--text-body` | `#4b5563` | `#c6d0da` | Running text. The dark value is the terminal's selection. |
 | `--text-muted` | `#6b7280` | `#9aa7b4` | Captions, dates, the lede, anything secondary. |
 | `--icon` | `#000000` | `#f4f7fb` | Line icons set in text. |
-| `--accent` | `#ca486d` | `#e98aa3` | Links, hover states, focus rings, the Safari pinned-tab tint. |
+| `--accent` | `#ca486d` | `#e98aa3` | Links, hover states, focus rings, the Safari pinned-tab tint. The dark value is the terminal cursor. |
 | `--pill-bg` | `rgba(51, 51, 51, 0.1)` | `rgba(255, 255, 255, 0.1)` | Tags and pills: the text color at 10% over the page. |
 | `--btn-bg`, `--btn-fg` | `#1c1c1c`, `#ffffff` | `#f4f7fb`, `#14171c` | The one filled button and its label. |
 | `--mark`, `--mark-muted` | `#17191c`, `#666666` | `#f4f7fb`, `#9c9ea2` | The mark's two tones, read from `src/marks.mjs` so they cannot drift from the artwork. |
 
 The greys are the palette: a light or charcoal page, text from strong to muted, and the mark
-in the tones for that surface. The accent is the only color, and it is deliberately rare
-so links stay findable and the mark stays quiet. The two mark tokens are for an inlined
-SVG or a mark drawn in CSS; every file in `mark/` already carries the tones.
+in the tones for that surface. On the site the accent is the only color, and it is
+deliberately rare so links stay findable and the mark stays quiet. The terminal is the
+exception, since a terminal needs its 16 colors: see [A terminal](#a-terminal). The two
+mark tokens are for an inlined SVG or a mark drawn in CSS; every file in `mark/` already
+carries the tones.
 
 ### Using the palette
 
@@ -497,7 +551,8 @@ and the mark stay grey.
 
 **Pills carry `--text`.** `--text-muted` over `--pill-bg` lands under WCAG AA. The build
 asserts a contrast ratio for every pair a reader actually sees, so a palette that fails AA
-never reaches a commit.
+never reaches a commit. The terminal's bright black is the one pair held to a range
+instead, on purpose: see [A terminal](#a-terminal).
 
 ## Typography
 
@@ -629,9 +684,9 @@ The resume greys are softer than the screen tones on purpose. True near-black fi
 under laser toner and on a photocopier, where `#414141` on `#999999` still separates.
 
 The accent pink `#ca486d` is never used in the mark. It appears on links, hover states
-and the Safari pinned-tab tint. Both the tones and the accent are tokens in
-[the palette](#the-palette); the tones are read from `src/marks.mjs` there, so the
-stylesheet cannot drift from the artwork.
+and the Safari pinned-tab tint, and its dark value is the terminal cursor. Both the tones
+and the accent are tokens in [the palette](#the-palette); the tones are read from
+`src/marks.mjs` there, so the stylesheet cannot drift from the artwork.
 
 ### Size and space
 
@@ -677,9 +732,9 @@ below it follows.
 `src/tokens.mjs` defines every color and every typeface. `src/marks.mjs` defines the grid
 and the drawing, and `src/social.mjs` and `src/share.mjs` place the mark on their canvases through it.
 Each module exports data, and `src/build.mjs` is the only thing that writes files: the
-SVGs and tokens.css, then the PNGs, the ICO, the PDFs, the photo ladder and the share
-image with librsvg and ImageMagick inside a pinned Alpine image. Outputs are committed,
-so consumers never run this.
+SVGs, tokens.css and the terminal theme, then the PNGs, the ICO, the PDFs, the photo
+ladder and the share image with librsvg and ImageMagick inside a pinned Alpine image.
+Outputs are committed, so consumers never run this.
 
 `fonts/` is the one input committed by hand. The build fails unless it holds exactly the
 files `tokens.css` names, plus the license.
@@ -692,7 +747,7 @@ A redraw is an edit to `src/marks.mjs` and a `task build`.
 
 ```sh
 task            # the menu
-task build      # regenerate mark/, social/, share/, photo/ and tokens.css
+task build      # regenerate mark/, social/, share/, photo/, terminal/ and tokens.css
 task check      # prove the committed files match a fresh build, and the docs match the tree
 task check:docs # just the docs: every file and heading they name is there
 task check:urls # every file is served at the live origin, with the right headers

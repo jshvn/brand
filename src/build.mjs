@@ -1,5 +1,5 @@
-// Builds every committed asset into argv[2], default the repo root: the SVGs and tokens.css,
-// then the PNGs, ICO, PDFs, photo ladder and share image. Runs inside the toolbox image.
+// Builds every committed asset into argv[2], default the repo root: the SVGs, tokens.css and the
+// terminal theme, then the PNGs, ICO, PDFs, photo ladder and share image. Runs inside the toolbox image.
 import { strict as assert } from 'node:assert';
 import { execFileSync } from 'node:child_process';
 import { cpSync, mkdirSync, mkdtempSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
@@ -9,7 +9,7 @@ import { fileURLToPath } from 'node:url';
 import { files as marks } from './marks.mjs';
 import { banners } from './social.mjs';
 import { share } from './share.mjs';
-import { contrast, contrastPairs, css, FACES, fontFile } from './tokens.mjs';
+import { contrast, contrastPairs, css, FACES, fontFile, ghostty } from './tokens.mjs';
 
 process.env.SOURCE_DATE_EPOCH = '0'; // cairo stamps PDFs with the wall clock otherwise
 const repo = fileURLToPath(new URL('..', import.meta.url));
@@ -23,18 +23,22 @@ const rsvg = (svg, out, ...opts) => run('rsvg-convert', [...opts, '-o', out, svg
 const png = (svg, out, px) => rsvg(at('mark', `${svg}.svg`), at('mark', out), '-w', `${px}`, '-h', `${px}`);
 const jpeg = (args, out, input) => run('magick', [...args, '-strip', '-quality', '85', out], input);
 
-for (const d of ['mark', 'social', 'share', 'photo']) mkdirSync(at(d), { recursive: true });
+for (const d of ['mark', 'social', 'share', 'photo', 'terminal']) mkdirSync(at(d), { recursive: true });
 for (const [file, svg] of Object.entries(marks)) writeFileSync(at('mark', file), svg);
 writeFileSync(at('tokens.css'), css);
+// No extension: Ghostty names a theme by its file name.
+writeFileSync(at('terminal', 'merino-deep'), ghostty);
 
 // fonts/ is committed by hand, not built: it must hold exactly the files tokens.css names, and the license.
 const named = FACES.flatMap(f => Object.keys(f.subsets).map(sub => fontFile(f.family, f.weight, sub)));
 assert.deepEqual(readdirSync(join(repo, 'fonts')).sort(), [...named, 'OFL.txt'].sort(), 'fonts/ and tokens.css disagree');
 
-// No palette edit ships below WCAG AA. A pair that has to be an exception does not belong in the palette.
-for (const [what, fg, bg, min] of contrastPairs) {
+// No palette edit ships below its floor, WCAG AA for every pair a reader sees. The one pair held to a
+// range instead, with a ceiling, is the terminal's bright black: src/tokens.mjs says why.
+for (const [what, fg, bg, min, max = Infinity] of contrastPairs) {
   const ratio = contrast(fg, bg);
   assert(ratio >= min, `${what}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, under ${min}:1`);
+  assert(ratio <= max, `${what}: ${fg} on ${bg} is ${ratio.toFixed(2)}:1, over ${max}:1`);
 }
 
 const SIZES = {
@@ -80,4 +84,4 @@ jpeg(
 );
 
 const n = d => readdirSync(at(d)).length;
-console.log(`built ${n('mark')} in mark/, ${n('social')} in social/, ${n('share')} in share/, ${n('photo')} in photo/, and tokens.css`);
+console.log(`built ${n('mark')} in mark/, ${n('social')} in social/, ${n('share')} in share/, ${n('photo')} in photo/, ${n('terminal')} in terminal/, and tokens.css`);

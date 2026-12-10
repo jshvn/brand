@@ -1,6 +1,8 @@
 # Five-minute cache everywhere: paths are unversioned, so a redraw must reach consumers without a redeploy.
 # No X-Robots-Tag on /mark/*, /share/* or /tokens.css: Google must be able to fetch the favicon, og:image and CSS.
-# /fonts/* sits with them: a site serves its own copy, and nothing indexes a font.
+# /fonts/* sits with them: a site serves its own copy, and nothing indexes a font. So does /terminal/*:
+# a terminal reads its own copy, and a theme holds no name a search could land on. Its themes have no
+# extension, so its rule names their type.
 
 /
   X-Robots-Tag: noindex
@@ -23,6 +25,10 @@
   Cache-Control: public, max-age=300
 
 /fonts/*
+  Cache-Control: public, max-age=300
+
+/terminal/*
+  Content-Type: text/plain; charset=utf-8
   Cache-Control: public, max-age=300
 
 /*

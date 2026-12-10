@@ -16,7 +16,8 @@ const names = new Set(files.map(p => p.split('/').pop()));
 
 // Files a recipe tells someone to make on their own site, which are not ours to hold.
 const THEIRS = new Set(['site.webmanifest']);
-const ASSET = /\.(svg|png|jpg|ico|pdf|woff2|css|mjs|yml|md|txt|sh|html)$/;
+// A file by its extension, or a terminal theme, which has none.
+const ASSET = /\.(svg|png|jpg|ico|pdf|woff2|css|mjs|yml|md|txt|sh|html)$|^terminal\/[^/]+$/;
 const problems = [];
 
 // A path as the docs write it: absolute on the origin, or prefixed by the consumer's own tree.
@@ -38,7 +39,7 @@ const check = (where, ref) => {
 // README: every inline-code span and every link to the origin.
 const readme = read('README.md');
 for (const [, code] of readme.matchAll(/`([^`\n]+)`/g)) check('README.md', code);
-for (const [, url] of readme.matchAll(/(https:\/\/brand\.ijosh\.com\/[^\s)"']+)/g)) check('README.md', url);
+for (const [, url] of readme.matchAll(/(https:\/\/brand\.ijosh\.com\/[^\s)"'`]+)/g)) check('README.md', url);
 
 // README: every anchor link, against the headings as GitHub slugs them.
 const slugs = new Set(
