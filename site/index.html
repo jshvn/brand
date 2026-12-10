@@ -84,7 +84,7 @@
     <img class="on-light" src="/mark/jshvn-mark-on-light.svg" alt="Josh Vaughen" width="112" height="112">
     <img class="on-dark" src="/mark/jshvn-mark-on-dark.svg" alt="Josh Vaughen" width="112" height="112">
     <h1>brand</h1>
-    <p class="lede">The mark for Josh Vaughen and ijosh.com, the color palette, the type, and every file other sites link to. Paths mirror <a href="https://github.com/jshvn/brand">the repository</a>: <code>/mark/&lt;file&gt;</code> is <code>mark/&lt;file&gt;</code>, and the same for <code>social/</code>, <code>share/</code>, <code>photo/</code> and <code>fonts/</code>. Link to these URLs instead of copying the files. The exceptions are <code>favicon.ico</code>, <code>tokens.css</code> and <code>fonts/</code>, which say why below, and the PDFs a LaTeX build embeds, since LaTeX cannot include a URL.</p>
+    <p class="lede">The mark for Josh Vaughen and ijosh.com, the color palette, the type, and every file other sites link to. Paths mirror <a href="https://github.com/jshvn/brand">the repository</a>: <code>/mark/&lt;file&gt;</code> is <code>mark/&lt;file&gt;</code>, and the same for <code>social/</code>, <code>share/</code>, <code>photo/</code>, <code>fonts/</code> and <code>terminal/</code>. Link to these URLs instead of copying the files. The exceptions are <code>favicon.ico</code>, <code>tokens.css</code> and <code>fonts/</code>, which say why below, the PDFs a LaTeX build embeds, since LaTeX cannot include a URL, and the terminal theme, which a terminal reads from disk.</p>
   </header>
 
   <h2>The mark</h2>
@@ -193,6 +193,13 @@
     <tr><td><a href="/tokens.css">tokens.css</a></td><td>The palette and the type. The source for every color and face on ijosh.com.</td></tr>
   </table>
 
+  <h2>The terminal</h2>
+  <p>Merino Deep, the terminal palette: Rex's Merino Dark, which is GitHub Dark Default, on a neutral charcoal one step darker than the icon tile, with the accent pink for the cursor and the mark's off-white for bright white. The foreground and every color but black and bright black clear AA on the background. Bright black is fainter than GitHub's, held between 2:1 and 3.2:1, since it is the autosuggestion color and the background of the prompt's pills and has to stay quieter than text.</p>
+  <table>
+    <tr><th>File</th><th>Use</th></tr>
+    <tr><td><a href="/terminal/merino-deep">merino-deep</a></td><td>A Ghostty theme. Copy it to <code>~/.config/ghostty/themes/</code> and set <code>theme = merino-deep</code>. Rex imports it under Settings, Themes, Import Theme.</td></tr>
+  </table>
+
   <h2>The type</h2>
   <p>Each face has one job and one weight: the type ijosh.com sets. <code>tokens.css</code> carries a token for each and the <code>@font-face</code> rules for every file below.</p>
   <dl class="specimen">
@@ -216,7 +223,7 @@
   <ul>
     <li>The two-tone mark on white, light grey, charcoal or black, at 32px or 8mm and up. Everything else gets the solid form.</li>
     <li>One cell of clear space on every side.</li>
-    <li>No pink, or any other color, in the mark. The accent is for links and the pinned-tab tint.</li>
+    <li>No pink, or any other color, in the mark. The accent is for links, the pinned-tab tint and the terminal cursor.</li>
     <li>No rotation, mirroring, outlines, or drop shadows, and never over a photo or gradient.</li>
     <li><code>alt</code> is the name, never "logo". It is empty only where the mark is decoration: beside the name in a credit line, or as the icon of a row.</li>
   </ul>
